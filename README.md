@@ -24,7 +24,7 @@ After that, a development server can be launched via `npm run watcher` and, afte
 >     #!/usr/bin/env fish
 >
 >     set npm (nodenv which npm)
->     $npm $argv
+>     and $npm $argv
 
 > [!NOTE]
 > The build process requires [Inkscape](https://inkscape.org/) for SVG rendering and [oxipng](https://github.com/oxipng/oxipng) for PNG optimization.
