@@ -65,7 +65,7 @@ export function breakout({ worker, internalStateStore, controllableStateStore }:
 
       return Observable.of(internalStateStore.getState('frameDuration'))
     }),
-    map(frameDuration => Math.ceil(1000 / frameDuration)),
+    map(frameDuration => Math.round(1000 / frameDuration)),
     bufferLatest(timeInterval(1000 / FPS_INDICATOR_REFRESHES_PER_SECOND)),
   )
 

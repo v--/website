@@ -38,24 +38,25 @@ export function animationFrameObservable(): Observable<float64> {
   return new Observable(observer => {
     let continueRecursing = false
     const lastCallDurations = new CircularBuffer<float64>(FRAME_OBSERVABLE_BUFFER_SIZE)
-    let lastCallTimestamp = performance.now()
 
-    function recurse() {
-      const thisCallTimestamp = performance.now()
+    // If we use a value like `performance.now()`, during the first call to `recurse`, thisCallTimestamp could almost coincide with lastCallTimestamp.
+    // So we add a special case instead.
+    let lastCallTimestamp = -1
 
-      // During the first call, thisCallTimestamp could almost coincide with lastCallTimestamp,
-      // which can cause arbitrary things that depend on the refresh rate to fail.
-      if (lastCallDurations.getSize() === 0) {
-        observer.next(Math.round(DEFAULT_FRAME_DURATION))
+    function recurse(thisCallTimestamp: float64) {
+      if (lastCallTimestamp === -1) {
+        lastCallDurations.push(DEFAULT_FRAME_DURATION)
+        observer.next(DEFAULT_FRAME_DURATION)
       } else {
         lastCallDurations.push(thisCallTimestamp - lastCallTimestamp)
-        lastCallTimestamp = thisCallTimestamp
         // The median is useful here because one slow or fast frame drawing does not affect it.
         // Even without fluctuations, when resetting, the confirmation may take an arbitrary amount of time
         // that is counted towards the call duration if we use the mean.
         const medianDuration = calcQuantile(lastCallDurations, 0.5)
-        observer.next(Math.round(medianDuration))
+        observer.next(medianDuration)
       }
+
+      lastCallTimestamp = thisCallTimestamp
 
       if (!continueRecursing) {
         requestAnimationFrame(recurse)
